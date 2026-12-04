@@ -943,7 +943,7 @@ const REM_OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4
 const SEASONS=[['invierno','Invierno','col'],['primavera','Primavera','rabano'],['verano','Verano','sandia'],['otono','Otoño','zanahoria']];
 function renderHoy(){
   const el=document.getElementById('hoy');if(!el)return;
-  const now=new Date(),h=now.getHours(),m=now.getMonth(),[sk,sn,ilu]=SEASONS[m===11||m<2?0:m<5?1:m<8?2:3];
+  const now=new Date(),h=now.getHours(),m=now.getMonth(),md=m*100+now.getDate(),[sk,sn,ilu]=SEASONS[md>=1121||md<220?0:md<521?1:md<822?2:3];
   const hi=h<6?'Buenas noches':h<14?'Buenos días':h<21?'Buenas tardes':'Buenas noches';
   const fecha=cap1(now.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}));
   const t=iso(today),d=wx?.days?.find(x=>x.date===t);
