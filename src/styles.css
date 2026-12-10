@@ -1314,3 +1314,8 @@ body.ver{padding:0 16px 32px}
 .prow.past .nx.ph{color:var(--ok)}.prow.past .nx.why{font-style:italic}
 .pdel{width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
 .pdel:hover{background:var(--panel)}.pdel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+.prow.past{cursor:pointer}
+.prow.past:hover{background:color-mix(in srgb,var(--panel) 50%,transparent)}
+#pastDlg .pf-st2{margin-top:10px}
+#pastDlg .gp-big{margin:0 0 14px}

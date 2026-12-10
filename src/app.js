@@ -915,7 +915,7 @@ function renderPlantsMobile(){
   const pl=(state.past||[]).filter(r=>!q||cselNorm(r.name).includes(q)||cselNorm(SP[r.sp]?.n||'').includes(q));
   const prow=r=>{const sp=SP[r.sp],days=Math.max(0,Math.round((parse(r.gone)-parse(r.sown))/DAY));
     const th=r.photo&&img(r.photo)?`<span class="pth"><img src="${img(r.photo)}" alt=""></span>`:sp&&ILU_SP.includes(r.sp)?`<span class="pth ilu"><img src="${ILUS+r.sp}.webp" alt=""></span>`:`<span class="pth none" aria-hidden="true">${esc((sp?.n||r.name)[0])}</span>`;
-    return `<div class="prow past">${th}<div class="pt"><b>${esc(r.name)}</b><small>${esc(sp?.n||'')} · ${r.loc||''}</small><span class="nx">${fshort(r.sown,r.gone)} · ${days} ${days===1?'día':'días'}</span>${r.tot?`<span class="nx ph">Cosechó ${esc(r.tot)}</span>`:''}${r.why?`<span class="nx why">${esc(r.why)}</span>`:''}</div><button class="pdel" type="button" data-pastdel="${esc(r.id)}" aria-label="Quitar ${esc(r.name)} del historial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`};
+    return `<div class="prow past" data-pastopen="${esc(r.id)}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(r.name)}">${th}<div class="pt"><b>${esc(r.name)}</b><small>${esc(sp?.n||'')} · ${r.loc||''}</small><span class="nx">${fshort(r.sown,r.gone)} · ${days} ${days===1?'día':'días'}</span>${r.tot?`<span class="nx ph">Cosechó ${esc(r.tot)}</span>`:''}${r.why?`<span class="nx why">${esc(r.why)}</span>`:''}</div><button class="pdel" type="button" data-pastdel="${esc(r.id)}" aria-label="Quitar ${esc(r.name)} del historial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`};
   const hist=pl.length?`<details class="pastd"${state.pastOpen||q?' open':''}><summary>Plantas que tuviste <span class="n">${pl.length}</span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="plist">${pl.map(prow).join('')}</div></details>`:'';
   document.getElementById('plList').innerHTML=(h||(hist?'':`<p class="lede" style="text-align:center;margin-inline:auto">${q?'No hay plantas con ese nombre.':'Aún no tienes plantas. Añade la primera con el botón +.'}</p>`))+hist;
 }
@@ -1607,20 +1607,35 @@ async function archivePlant(p,why){
   const ph=(photos[p.id]||[]).slice().sort((a,b)=>a.date<b.date?-1:1).pop();let th='';
   if(ph&&img(ph.src)){try{th=await thumbOf(img(ph.src))}catch(e){}}
   const j=state.plants.indexOf(p);if(j<0)return;
+  const full=ph&&img(ph.src)?{id:ph.id,date:ph.date,src:ph.src}:null;
   const rec={id:p.id,name:p.name,sp:p.sp,loc:p.loc,sown:p.sown,gone:iso(today),n:(p.harv||[]).length,tot:harvTot(p.harv),...(why?{why}:{}),...(th?{photo:th}:{})};
   const moved=(p.harv||[]).map(h=>({...h,sp:p.sp}));
   state.harvX||(state.harvX=harvXInit);
-  state.plants.splice(j,1);state.past=[rec,...(state.past||[])];state.harvX.push(...moved);
-  save('hv.plants',state.plants);save('hv.past',state.past);save('hv.harv',state.harvX);
+  state.plants.splice(j,1);state.past=[rec,...(state.past||[])];if(full)photos['pasada:'+p.id]=[full];state.harvX.push(...moved);
+  save('hv.plants',state.plants);save('hv.past',state.past);save('hv.harv',state.harvX);if(full)savePhotos();
   if(ficha.open)ficha.close();renderPlants();renderRem();renderCal();
-  toast(`Guardada en el historial: ${p.name}`,'Deshacer',()=>{state.plants.splice(Math.min(j,state.plants.length),0,p);state.past=state.past.filter(r=>r!==rec);state.harvX=state.harvX.filter(h=>!moved.includes(h));
+  toast(`Guardada en el historial: ${p.name}`,'Deshacer',()=>{state.plants.splice(Math.min(j,state.plants.length),0,p);state.past=state.past.filter(r=>r!==rec);state.harvX=state.harvX.filter(h=>!moved.includes(h));delete photos['pasada:'+p.id];
     save('hv.plants',state.plants);save('hv.past',state.past);save('hv.harv',state.harvX);renderPlants();renderRem();renderCal();toast(`Planta recuperada: ${p.name}`)},6000);
   // Las fotos de la planta se borran cuando ya no se puede deshacer; las de sus cosechas se quedan
   tDone=()=>{if(!state.plants.includes(p)){delete photos[p.id];savePhotos()}};
 }
+// Ficha de una planta del historial, con su foto en grande
+const pastDlg=document.getElementById('pastDlg');
+function openPast(id){const r=(state.past||[]).find(x=>x.id===id);if(!r)return;
+  const sp=SP[r.sp],ph=(photos['pasada:'+r.id]||[])[0],src=img(ph?.src)||img(r.photo),days=Math.max(0,Math.round((parse(r.gone)-parse(r.sown))/DAY));
+  pastDlg.querySelector('.in').innerHTML=`<div class="hd hf-vhd"><div><h2 id="pastT">${esc(r.name)}</h2>${sp?`<p class="hf-sp">${esc(sp.n)}${r.loc?` · ${r.loc}`:''}</p>`:''}</div><button class="x" type="button" data-pclose aria-label="Cerrar">×</button></div>
+    ${src?`<figure class="gp-big"><img src="${src}" alt="Foto de ${esc(r.name)}">${ph?.date?`<figcaption>${fdate(ph.date)}</figcaption>`:''}</figure>`:''}
+    <dl class="hf-stats"><div><dt>Sembrada</dt><dd>${fdate(r.sown)}</dd></div><div><dt>Quitada</dt><dd>${fdate(r.gone)}</dd></div></dl>
+    <dl class="hf-stats pf-st2"><div><dt>Estuvo contigo</dt><dd>${days} ${days===1?'día':'días'}</dd></div><div><dt>Cosechó</dt><dd>${r.tot?esc(r.tot):'—'}</dd></div></dl>
+    ${r.why?`<div class="hf-obs"><p class="k">Motivo</p><p>${esc(r.why)}</p></div>`:''}
+    <div class="hf-acts"><button class="btn del" type="button" data-pastdel="${esc(r.id)}">Quitar del historial</button></div>`;
+  try{pastDlg.showModal()}catch(e){pastDlg.setAttribute('open','')}pastDlg.scrollTop=0}
+pastDlg.addEventListener('click',e=>{if(e.target===pastDlg||e.target.closest('[data-pclose]'))pastDlg.close()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-pastdel]'))return;const o=e.target.closest('[data-pastopen]');if(o)openPast(o.dataset.pastopen)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.prow.past')){e.preventDefault();openPast(e.target.dataset.pastopen)}});
 document.addEventListener('toggle',e=>{if(e.target.matches?.('.pastd'))state.pastOpen=e.target.open},true);
 document.addEventListener('click',e=>{const d=e.target.closest('[data-pastdel]');if(!d)return;const r=(state.past||[]).find(x=>x.id===d.dataset.pastdel);if(!r)return;
-  confirmQ(`¿Quitar «${r.name}» del historial?`,'Se borra la ficha. Las cosechas que anotaste se quedan en Mis cosechas.',()=>{state.past=state.past.filter(x=>x!==r);save('hv.past',state.past);renderPlants()},{yes:'Quitar'})});
+  confirmQ(`¿Quitar «${r.name}» del historial?`,'Se borra la ficha. Las cosechas que anotaste se quedan en Mis cosechas.',()=>{pastDlg.close();state.past=state.past.filter(x=>x!==r);save('hv.past',state.past);if(photos['pasada:'+r.id]){delete photos['pasada:'+r.id];savePhotos()}renderPlants()},{yes:'Quitar'})});
 ficha.addEventListener('click',e=>{if(!e.target.closest('#plantDel'))return;const p=state.plants.find(x=>x.id===state.plantSel);if(!p)return;
   p.ej?confirmQ(`¿Quitar «${p.name}»?`,'Se borran también sus fotos y cosechas.',()=>removePlant(p))
     :confirmQ(`¿Quitar «${p.name}»?`,'Puedes guardarla en el historial (quedan su nombre, las fechas, una foto y lo que cosechaste) o borrarla del todo, con sus fotos y cosechas.',()=>removePlant(p),{yes:'Borrar del todo',danger:1,alt:'Guardar en el historial',onAlt:w=>archivePlant(p,w)})});

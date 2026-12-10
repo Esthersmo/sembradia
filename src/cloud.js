@@ -43,7 +43,7 @@ function localDoc() {
   const photos = {}, srcs = {};
   for (const [pid, list] of Object.entries(get('hv.photos', {})))
     // «huerto:<id>» son las fotos de cada huerto del plano («huerto», las de antes) y «cosecha:<id>» las de cada cosecha
-    if (ids.has(pid) || pid === 'huerto' || pid.startsWith('huerto:') || pid.startsWith('cosecha:')) for (const x of list || []) { photos[x.id] = {plant: pid, date: x.date}; srcs[x.id] = x.src; }
+    if (ids.has(pid) || pid === 'huerto' || pid.startsWith('huerto:') || pid.startsWith('cosecha:') || pid.startsWith('pasada:')) for (const x of list || []) { photos[x.id] = {plant: pid, date: x.date}; srcs[x.id] = x.src; }
   return {doc: {plants: Object.fromEntries(plants.map(p => [p.id, p])), photos, seeds: Object.fromEntries(get('hv.seeds', []).map(x => [x.id, x])), plano: get('hv.plan', null), cosechas: Object.fromEntries(get('hv.harv', []).map(x => [x.id, x])), pasadas: Object.fromEntries(get('hv.past', []).map(x => [x.id, x])), zona: {zone: get('hv.zone', null), alt: get('hv.alt', null), cp: get('hv.cp', null)}}, srcs};
 }
 
