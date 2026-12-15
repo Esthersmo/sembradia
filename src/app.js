@@ -956,11 +956,9 @@ function renderHoy(){
   const mine=state.plants.some(p=>!p.ej),dl=state.plants.filter(p=>mine?!p.ej:true).flatMap(dues),n=dl.filter(x=>x.left===0).length,over=dl.filter(x=>x.left<0).length;
     const sow=SPECIES.filter(s=>!s.pot&&cellState(s,zoneNow(),curM)).length;
   el.dataset.season=sk;
-  el.innerHTML=`<div class="hoy-tx"><p class="hoy-d"><span class="hoy-s">${sn}</span>${fecha}</p><h2>${hi}</h2>
-    ${d?`<p class="hoy-w"><span aria-hidden="true">${sky(d.code)[0]}</span> ${sky(d.code)[1]}, <b>${Math.round(d.max)}°</b> / ${Math.round(d.min)}°${state.cp?`<span class="tn"> en ${esc(state.cp.name)}</span>`:''}</p>`:''}
-    ${(()=>{const t=dl.filter(x=>x.left<=0).sort((a,b)=>b.left-a.left||0),show=(n?dl.filter(x=>x.left===0):t).slice(0,2);
-      return `<div class="hoy-t">${show.length?show.map(x=>`<div class="hoy-r">${remIc(x.a)}<div class="rt"><b>${esc(x.p.name)}</b><span>${VERB[x.a]}${x.left<0?` · ${-x.left===1?'1 día':-x.left+' días'} de retraso`:' · hoy'}</span></div><button class="rok" data-act="${x.a}" data-id="${esc(x.p.id)}" aria-label="Hecho: ${VERB[x.a].toLowerCase()} ${esc(x.p.name)}">${REM_OK}</button></div>`).join(''):'<p class="hoy-none">Hoy no hay tareas pendientes.</p>'}</div>${mine?'':'<p class="hoy-ej">Con las plantas de ejemplo</p>'}<button class="hoy-more" type="button" data-hoyrem>${over?`Ver las ${over} ${over===1?'atrasada':'atrasadas'} y todos los avisos`:'Ver todos los avisos'}</button></div>`})()}
-    <img class="hoy-i" src="${ILUS}${ilu}.webp" alt="" width="160" height="160">`}
+  el.classList.add('hoy2');
+  el.innerHTML=`<div class="hoy-tx"><p class="hoy-d">${fecha}${d?` · ${sky(d.code)[0]} ${Math.round(d.max)}° / ${Math.round(d.min)}°${state.cp?`<span class="tn"> en ${esc(state.cp.name)}</span>`:''}`:''}</p><h2>${hi}</h2><div class="hoy-k"><div><b>${n}</b><span>${n===1?'tarea hoy':'tareas hoy'}</span></div><div class="over"><b>${over}</b><span>${over===1?'atrasada':'atrasadas'}</span></div><div><b>${sow}</b><span>para sembrar</span></div></div>${mine?'':'<p class="hoy-ej">Con las plantas de ejemplo</p>'}<button class="btn primary" type="button" data-hoyrem>Ver avisos</button></div>`;
+}
 document.addEventListener('click',e=>{if(e.target.closest('[data-hoyrem]'))document.getElementById('t-rem').click()});
 function renderRem(){
   const all=state.plants.flatMap(dues).filter(x=>x.left<=7).sort((a,b)=>a.left-b.left);
