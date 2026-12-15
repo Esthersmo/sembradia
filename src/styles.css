@@ -1367,3 +1367,9 @@ body.ver{padding:0 16px 32px}
 .hoy2 .hoy-k span{display:block;font-size:.8rem}
 @media(min-width:601px){.hoy.hoy2{max-width:520px;margin-inline:auto}}
 .hoy[hidden]{display:none!important}
+.hoy.hoy4{display:block;background:none;border:0;box-shadow:none;overflow:visible;padding:0;margin:0 0 14px}
+.hoy4-b{display:flex;align-items:center;gap:10px;padding:2px 4px 10px;border-bottom:1px solid var(--card-line);margin-bottom:10px;color:var(--muted);font-size:.9rem}
+.hoy4-w{margin-left:auto;color:var(--ink)}.hoy4-d{text-transform:lowercase}
+.hoy4-c{background:var(--card);border:1px solid var(--card-line);border-radius:14px;padding:2px 14px;box-shadow:var(--tip-shadow)}
+.hoy4 .hoy-more{padding:8px 4px 0}.hoy4 .hoy-ej{margin:6px 4px 0}
+@media(min-width:601px){.hoy.hoy4{max-width:560px;margin-inline:auto}}
