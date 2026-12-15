@@ -597,10 +597,13 @@ function renderCal(){renderHoy();
   document.getElementById('calNowN').innerHTML=state.cp?`<span class="cn-zn">En ${esc(state.cp.name)}</span> · <button type="button" class="calzone" data-zopen>Cambiar</button>`:(now.length?`${now.length} ${now.length===1?'cultivo':'cultivos'} este mes`:'');
   const dh=document.getElementById('calHead');if(dh)dh.innerHTML=`<h2>¿Qué sembramos en ${MONTHS_L[curM]}?</h2>${state.cp?`<p>En ${esc(state.cp.name)} (${esc(ZONES[PROV_INE[state.cp.prov]].name.split(' (')[0])}) · <button type="button" class="calzone" data-zopen>Cambiar</button></p>`:''}`;
   const offH=off.length?`<section class="cn-grp cn-off"><h4>No tocan en ${MONTHS_L[cm]} <span class="n">${off.length}</span></h4><div class="chips">${off.map(s=>`<button class="chip" type="button" data-sp="${s.id}"><span class="cn-n">${s.n}</span>${grown.has(s.id)?'<span class="cn-mine">🌱 en tu huerto</span>':''}</button>`).join('')}</div></section>`:'';
+  const GI={alimentario:'🥕',frutal:'🍐',aromatica:'🌿',forrajero:'🌾',ornamental:'🌸'},GN={alimentario:'Alimentarios',frutal:'Frutales',aromatica:'Aromáticas',forrajero:'Forrajeros',ornamental:'Ornamentales'};
+  const row=o=>`<button class="cn-row" type="button" data-sp="${o.s.id}"><span class="cn-ic">${GI[o.s.g]}</span><span class="cn-rt"><b>${o.s.n}</b><small>${[grown.has(o.s.id)?'🌱 en tu huerto':'',o.st==='semillero'?'en semillero':o.st==='maceta'?'en maceta resguardada':o.s.tree?'plantación':'siembra directa'].filter(Boolean).join(' · ')}</small></span><span class="cn-go" aria-hidden="true">›</span></button>`;
+  const gOpen=state.cnG,gl=g=>now.filter(o=>o.s.g===g).sort((x,y)=>(grown.has(x.s.id)?0:1)-(grown.has(y.s.id)?0:1)||srt(x,y));
+  const seedsH=seeds.length?`<section class="cn-sec"><h4 class="cn-h">Con tus semillas</h4><div class="cn-hs">${seeds.map(o=>`<button class="cn-sd" type="button" data-sp="${o.s.id}"><span class="cn-ic">🌱</span><b>${o.s.n}</b><small>${o.st==='semillero'?'en semillero':o.st==='maceta'?'en maceta':o.s.tree?'plantación':'siembra directa'}</small></button>`).join('')}</div></section>`:'';
+  const tilesH=`<section class="cn-sec"><h4 class="cn-h">Explorar el catálogo</h4><div class="cn-tiles">${Object.keys(GROUPS).map(g=>{const n=now.filter(o=>o.s.g===g).length;return n?`<button class="cn-tile${gOpen===g?' on':''}" type="button" data-cng="${g}" aria-expanded="${gOpen===g}"><span class="cn-ic">${GI[g]}</span><b>${GN[g]}</b><small>${n} ${MONTHS_L[cm]===MONTHS_L[curM]?'ahora':'en '+MONTHS_L[cm]}</small></button>`:''}).join('')}</div>${gOpen&&GROUPS[gOpen]?`<div class="cn-list">${gl(gOpen).map(row).join('')}</div>`:''}</section>`;
   document.getElementById('calNow').innerHTML=
-    (now.length?(seeds.length?grp('Con tus semillas',seeds,' cn-seeds'):'')+
-      Object.keys(GROUPS).map(g=>{const a=now.filter(o=>o.s.g===g&&!has.has(o.s.id));return a.length?grp(GROUPS[g],a):''}).join('')+
-      ''
+    (now.length?(qm?`<div class="cn-list">${now.sort((x,y)=>x.s.n.localeCompare(y.s.n,'es')).map(row).join('')}</div>`:seedsH+tilesH)
     :qm&&!off.length?`<p class="cn-none">No hay cultivos con ese nombre.</p>`:qm?'':`<p class="cn-none">En ${MONTHS_L[cm]} no toca sembrar ni plantar nada${state.calGroup==='todos'?'':' de este grupo'} en tu zona.</p>`)+offH;
   const f=document.getElementById('ficha');if(f.open&&state.mode==='crop')renderFicha();
 }
@@ -952,8 +955,8 @@ function renderHoy(){
   el.dataset.season=sk;
   el.innerHTML=`<div class="hoy-tx"><p class="hoy-d"><span class="hoy-s">${sn}</span>${fecha}</p><h2>${hi}</h2>
     ${d?`<p class="hoy-w"><span aria-hidden="true">${sky(d.code)[0]}</span> ${sky(d.code)[1]}, <b>${Math.round(d.max)}°</b> / ${Math.round(d.min)}°${state.cp?`<span class="tn"> en ${esc(state.cp.name)}</span>`:''}</p>`:''}
-    <div class="hoy-k"><div><b>${n}</b><span>${n===1?'tarea hoy':'tareas hoy'}</span></div>${over?`<div class="over"><b>${over}</b><span>${over===1?'atrasada':'atrasadas'}</span></div>`:''}<div><b>${sow}</b><span>para sembrar</span></div></div>${mine?'':'<p class="hoy-ej">Con las plantas de ejemplo</p>'}
-    <button class="btn primary" type="button" data-hoyrem>Ver avisos</button></div>
+    ${(()=>{const t=dl.filter(x=>x.left<=0).sort((a,b)=>b.left-a.left||0),show=(n?dl.filter(x=>x.left===0):t).slice(0,2);
+      return `<div class="hoy-t">${show.length?show.map(x=>`<div class="hoy-r">${remIc(x.a)}<div class="rt"><b>${esc(x.p.name)}</b><span>${VERB[x.a]}${x.left<0?` · ${-x.left===1?'1 día':-x.left+' días'} de retraso`:' · hoy'}</span></div><button class="rok" data-act="${x.a}" data-id="${esc(x.p.id)}" aria-label="Hecho: ${VERB[x.a].toLowerCase()} ${esc(x.p.name)}">${REM_OK}</button></div>`).join(''):'<p class="hoy-none">Hoy no hay tareas pendientes.</p>'}</div>${mine?'':'<p class="hoy-ej">Con las plantas de ejemplo</p>'}<button class="hoy-more" type="button" data-hoyrem>${over?`Ver las ${over} ${over===1?'atrasada':'atrasadas'} y todos los avisos`:'Ver todos los avisos'}</button></div>`})()}
     <img class="hoy-i" src="${ILUS}${ilu}.webp" alt="" width="160" height="160">`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-hoyrem]'))document.getElementById('t-rem').click()});
 function renderRem(){
@@ -1197,7 +1200,7 @@ const calGroupSel=document.getElementById('calGroupSel');
 calGroupSel.innerHTML=`<option value="todos">Todos los cultivos</option>`+Object.entries(GROUPS).map(([g,l])=>`<option value="${g}">${l}</option>`).join('');
 calGroupSel.addEventListener('change',()=>{state.calGroup=calGroupSel.value;renderCal()});
 document.getElementById('cal').addEventListener('click',e=>{const r=e.target.closest('tr.crop');if(!r)return;openFicha(r.dataset.sp)});
-document.getElementById('calNow').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b)openFicha(b.dataset.sp,true)});
+document.getElementById('calNow').addEventListener('click',e=>{const g=e.target.closest('[data-cng]');if(g){state.cnG=state.cnG===g.dataset.cng?null:g.dataset.cng;renderCal();return}const b=e.target.closest('[data-sp]');if(b)openFicha(b.dataset.sp,true)});
 for(const[id,d]of[['calPrev',11],['calNext',1]])document.getElementById(id).addEventListener('click',()=>{state.calM=((state.calM??curM)+d)%12;renderCal()});
 document.getElementById('calQ').addEventListener('input',renderCal);
 document.getElementById('calQm').addEventListener('input',renderCal);

@@ -1319,3 +1319,33 @@ body.ver{padding:0 16px 32px}
 .prow.past:hover{background:color-mix(in srgb,var(--panel) 50%,transparent)}
 #pastDlg .pf-st2{margin-top:10px}
 #pastDlg .gp-big{margin:0 0 14px}
+
+/* Inicio (Calendario): portada con las tareas de hoy y catálogo en mosaicos */
+.hoy-t{margin:6px 0 4px}
+.hoy-r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--card-line) 70%,transparent)}
+.hoy-r:first-child{border-top:0}
+.hoy-r .rt{flex:1;min-width:0}.hoy-r .rt b{display:block;font-size:.95rem;color:var(--ink)}.hoy-r .rt span{font-size:.8rem;color:var(--muted)}
+.hoy-none{margin:6px 0;color:var(--muted);font-size:.92rem}
+.hoy-more{display:block;background:none;border:0;padding:6px 0 0;font:inherit;font-size:.86rem;color:var(--carob-text);text-decoration:underline;cursor:pointer}
+@media(max-width:600px){
+  .hoy-t,.hoy-more{padding-right:0}
+  .hoy-w{margin-bottom:6px}
+  .cal-gsel .csel,.cal-gsel select{display:none}
+  .cal-gsel .plm-q{flex:1}
+  .cn-sec{width:100%;text-align:left}
+  .cn-h{margin:6px 2px 8px;font:700 .78rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--carob-text)}
+  .cn-hs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .cn-sd,.cn-tile{background:var(--card);border:1px solid var(--card-line);border-radius:14px;padding:12px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:2px}
+  .cn-sd{flex:none;min-width:128px;background:var(--ok-soft);border-color:var(--leaf-cell)}
+  .cn-sd b,.cn-tile b{font-size:.95rem}.cn-sd small,.cn-tile small{color:var(--muted);font-size:.78rem}
+  .cn-ic{font-size:1.4rem;line-height:1.1}
+  .cn-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .cn-tile.on{border-color:var(--carob);box-shadow:inset 0 0 0 1px var(--carob)}
+  .cn-list{margin-top:8px;background:var(--card);border:1px solid var(--card-line);border-radius:14px;padding:2px 12px;width:100%;box-sizing:border-box}
+  .cn-sec .cn-list{margin-top:10px}
+  .cn-row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px solid var(--card-line);padding:10px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+  .cn-row:first-child{border-top:0}
+  .cn-row .cn-ic{width:34px;height:34px;border-radius:50%;background:var(--ok-soft);display:flex;align-items:center;justify-content:center;font-size:1rem;flex:none}
+  .cn-rt{flex:1;min-width:0}.cn-rt b{display:block;font-size:.95rem;font-weight:600}.cn-rt small{color:var(--muted);font-size:.78rem}
+  .cn-go{color:var(--carob);font-size:1.3rem}
+}
