@@ -1349,3 +1349,9 @@ body.ver{padding:0 16px 32px}
   .cn-rt{flex:1;min-width:0}.cn-rt b{display:block;font-size:.95rem;font-weight:600}.cn-rt small{color:var(--muted);font-size:.78rem}
   .cn-go{color:var(--carob);font-size:1.3rem}
 }
+@media(max-width:600px){
+  .cn-tile .cn-ic{width:36px;height:36px;border-radius:50%;background:var(--ok-soft);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+  .cn-tile .cn-ic svg{width:22px;height:22px;fill:none;stroke:var(--carob-text);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .cn-row .cn-ic{font:700 .95rem var(--display);color:var(--carob-text)}
+  .cn-sd small{margin-top:2px}
+}
