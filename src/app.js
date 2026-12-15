@@ -956,6 +956,8 @@ function renderHoy(){
   const mine=state.plants.some(p=>!p.ej),dl=state.plants.filter(p=>mine?!p.ej:true).flatMap(dues),n=dl.filter(x=>x.left===0).length,over=dl.filter(x=>x.left<0).length;
     const sow=SPECIES.filter(s=>!s.pot&&cellState(s,zoneNow(),curM)).length;
   el.dataset.season=sk;
+  const CAB=new URLSearchParams(location.search).get('cab');el.hidden=CAB==='5';el.classList.toggle('hoy2',CAB==='2');
+  if(CAB==='2'){el.innerHTML=`<div class="hoy-tx"><p class="hoy-d">${fecha}${d?` · ${sky(d.code)[0]} ${Math.round(d.max)}° / ${Math.round(d.min)}°`:''}</p><h2>${hi}</h2><div class="hoy-k"><div><b>${n}</b><span>${n===1?'tarea hoy':'tareas hoy'}</span></div><div class="over"><b>${over}</b><span>${over===1?'atrasada':'atrasadas'}</span></div><div><b>${sow}</b><span>para sembrar</span></div></div><button class="btn primary" type="button" data-hoyrem>Ver avisos</button></div>`;return}
   el.innerHTML=`<div class="hoy-tx"><p class="hoy-d"><span class="hoy-s">${sn}</span>${fecha}</p><h2>${hi}</h2>
     ${d?`<p class="hoy-w"><span aria-hidden="true">${sky(d.code)[0]}</span> ${sky(d.code)[1]}, <b>${Math.round(d.max)}°</b> / ${Math.round(d.min)}°${state.cp?`<span class="tn"> en ${esc(state.cp.name)}</span>`:''}</p>`:''}
     ${(()=>{const t=dl.filter(x=>x.left<=0).sort((a,b)=>b.left-a.left||0),show=(n?dl.filter(x=>x.left===0):t).slice(0,2);
