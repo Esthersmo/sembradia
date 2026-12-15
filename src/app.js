@@ -957,7 +957,7 @@ function renderHoy(){
     const sow=SPECIES.filter(s=>!s.pot&&cellState(s,zoneNow(),curM)).length;
   el.dataset.season=sk;
   el.classList.add('hoy2');
-  el.innerHTML=`<div class="hoy-tx"><p class="hoy-d">${fecha}${d?` · ${sky(d.code)[0]} ${Math.round(d.max)}° / ${Math.round(d.min)}°${state.cp?`<span class="tn"> en ${esc(state.cp.name)}</span>`:''}`:''}</p><h2>${hi}</h2><div class="hoy-k"><div><b>${n}</b><span>${n===1?'tarea hoy':'tareas hoy'}</span></div><div class="over"><b>${over}</b><span>${over===1?'atrasada':'atrasadas'}</span></div><div><b>${sow}</b><span>para sembrar</span></div></div>${mine?'':'<p class="hoy-ej">Con las plantas de ejemplo</p>'}<button class="btn primary" type="button" data-hoyrem>Ver avisos</button></div>`;
+  el.innerHTML=`<div class="hoy-tx"><p class="hoy-d"><span class="hoy-dl">${fecha}</span>${d?`<span class="hoy-wx">${sky(d.code)[0]} <b>${Math.round(d.max)}°</b> / ${Math.round(d.min)}°</span>`:''}</p><h2>${hi}</h2><div class="hoy-k"><div><b>${n}</b><span>${n===1?'tarea hoy':'tareas hoy'}</span></div><div class="over"><b>${over}</b><span>${over===1?'atrasada':'atrasadas'}</span></div><div><b>${sow}</b><span>para sembrar</span></div></div>${mine?'':'<p class="hoy-ej">Con las plantas de ejemplo</p>'}<button class="btn primary" type="button" data-hoyrem>Ver avisos</button></div>`;
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-hoyrem]'))document.getElementById('t-rem').click()});
 function renderRem(){
